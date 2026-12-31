@@ -159,12 +159,13 @@ header{padding-top:20px;padding-bottom:4px}#brand{display:flex;align-items:cente
 <label>유튜브 등 영상 주소<input id="vurl" inputmode="url" placeholder="https://"></label>
 <label>또는 짧은 영상 파일 (32MB까지)<input id="vfile" type="file" accept="video/*"></label>
 <button class="main" id="vgo">올리기</button><p id="vmsg" role="status"></p></form></section>
-<section id="t-diary" class="stack" hidden><div><h2>한 줄 육아일기</h2><p class="note">오늘 하루를 30초만 남겨보세요.</p></div>
+<section id="t-diary" class="stack" hidden><div><h2>육아일기</h2><p class="note">한 줄도 좋고, 길게 써도 좋아요.</p></div>
 <div class="card" id="dycard"><div id="dyhd"><b id="dydate"></b><button id="dytoday" hidden>오늘로 가기</button></div>
 <p id="dynag" hidden></p>
 <div id="dymood" role="group" aria-label="오늘 내 마음"></div><p id="dywarm" role="status"></p>
 <label><span id="dyla"></span><textarea id="dya" rows="2" maxlength="300"></textarea></label>
 <label><span id="dylb"></span><textarea id="dyb" rows="2" maxlength="300"></textarea></label>
+<button id="dymore" aria-expanded="false">+ 더 길게 쓰기</button><label id="dylc" hidden><span>오늘의 이야기</span><textarea id="dyc" rows="8" maxlength="3000" placeholder="오늘 있었던 일, 고마웠던 일, 미안했던 일을 편하게 적어보세요."></textarea><small id="dylen"></small></label>
 <div id="dyact"><button class="main" id="dysave">저장하기</button><button id="dydel" hidden>지우기</button></div><p id="dymsg" role="status"></p></div>
 <div class="card" id="dyago" hidden></div>
 <div class="card" id="dycal"><div id="dymon"><button id="dyprev" aria-label="지난달">‹</button><h3 id="dyttl"></h3><button id="dynext" aria-label="다음 달">›</button></div><div id="dygrid"></div><p class="note" id="dycnt"></p></div>
@@ -307,6 +308,7 @@ nav{background:#fff;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))}
 #dygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 8px}#dygrid i{font-style:normal;font-size:12px;text-align:center;color:var(--soft)}#dygrid button{aspect-ratio:1;max-height:52px;width:100%;min-height:0;padding:0;border:0;border-radius:12px;background:none;text-align:center;font-size:14.500px;color:#293552}#dygrid button:disabled{opacity:.35;cursor:default}#dygrid .m0{background:#F5E5BD;font-weight:700}#dygrid .m1{background:#fff;font-weight:700}#dygrid .m2{background:#F6DACD;font-weight:700}#dygrid .now{color:#A4432E;font-weight:700}#dygrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px #C8634B}
 #dylist h3{margin-bottom:2px}#dyrows{display:grid}#dyrows button{display:block;width:100%;padding:10px 1px;border:0;border-bottom:1px solid #e3e4e8;border-radius:0;background:none}#dyrows small,#dyago small{display:block;font-size:12.500px;color:var(--soft)}#dyrows span{display:block;font-size:15px;overflow-wrap:anywhere}#dyfile{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}#dyfile button{padding:8px 4px;border:0;background:#F8E9E4;color:#4A2E27;text-align:center;font-size:clamp(12.800px,3.600vw,14.500px);letter-spacing:-.05em;white-space:nowrap}#dyfile button:disabled{opacity:.45}
 @media(min-width:700px){#dygrid button{aspect-ratio:auto;height:44px}}
+#dymore{justify-self:start;min-height:42px;padding:7px 15px;border:0;border-radius:21px;background:#F8E9E4;color:#A4432E;font-size:14px;font-weight:700}#dycard #dyc{min-height:210px;line-height:1.750}#dylen{font-size:12px;font-weight:400;color:#6b5a54;text-align:right}#dyrows .long,#dyago .long{color:var(--soft);font-size:14.500px;white-space:pre-line}#dyrows .long{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <div id="hopen" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>부모 잔소리</h2><p>아이와 함께 성장하는 우리</p><button class="main" id="hgate">오늘의 잔소리 듣기</button></div>
 <nav aria-label="메뉴"><div id="tabs"></div></nav>
@@ -2724,12 +2726,12 @@ const alarm=()=>{const t=/^\d\d:\d\d$/.test(S.al)?S.al:'07:30',[h,m]=t.split(':'
  $('allics').href=`https://bumojansori.com/alarm/${String(h).padStart(2,'0')}${String(m-m%5).padStart(2,'0')}.ics`;$('allink').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('부모 잔소리 볼 시간')+'&dates='+f(q)+'/'+f(e)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('오늘의 잔소리와 아이 옷차림을 확인하세요.\nhttps://bumojansori.com/')};
 // 한 줄 육아일기: 이 기기에만 저장 (bumo-diary)
 const DK='bumo-diary',MOOD=['좋았어요','보통','힘들었어요'],DF=["<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"#fff\"/><circle cx=\"14.500\" cy=\"17.500\" r=\"1.900\" fill=\"#293552\"/><circle cx=\"25.500\" cy=\"17.500\" r=\"1.900\" fill=\"#293552\"/><path d=\"M13.500 23.500Q20 30 26.500 23.500\" fill=\"none\" stroke=\"#293552\" stroke-width=\"2.200\" stroke-linecap=\"round\"/></svg>", "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"#fff\"/><circle cx=\"14.500\" cy=\"17.500\" r=\"1.900\" fill=\"#293552\"/><circle cx=\"25.500\" cy=\"17.500\" r=\"1.900\" fill=\"#293552\"/><path d=\"M14.500 25.500H25.500\" fill=\"none\" stroke=\"#293552\" stroke-width=\"2.200\" stroke-linecap=\"round\"/></svg>", "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"#fff\"/><circle cx=\"14.500\" cy=\"17.500\" r=\"1.900\" fill=\"#293552\"/><circle cx=\"25.500\" cy=\"17.500\" r=\"1.900\" fill=\"#293552\"/><path d=\"M14 27.500Q20 22 26 27.500\" fill=\"none\" stroke=\"#293552\" stroke-width=\"2.200\" stroke-linecap=\"round\"/></svg>"];
-let DY={},dySel='',dyM='',dyN={d:'',n:''},dySure=false,dyT=0;try{DY=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch{}
+let DY={},dySel='',dyM='',dyN={d:'',n:''},dySure=false,dyOpen='';try{DY=JSON.parse(localStorage.getItem(DK)||'{}')||{}}catch{}
 const dyKeep=()=>{try{localStorage.setItem(DK,JSON.stringify(DY));return true}catch{return false}};
 const dyLong=(k,y)=>D0(k).toLocaleDateString('ko-KR',{...(y?{year:'numeric'}:{}),month:'long',day:'numeric',weekday:'long'});
 function dyPut(o){
  const k=dySel||day(),e={...(DY[k]||{}),...o};if(!e.n&&k===day())e.n=dyN.d===k?dyN.n:'';
- if(e.m==null&&!(e.a||'').trim()&&!(e.b||'').trim())delete DY[k];else DY[k]=e;return dyKeep()}
+ if(e.m==null&&!(e.a||'').trim()&&!(e.b||'').trim()&&!(e.c||'').trim())delete DY[k];else DY[k]=e;return dyKeep()}
 function diary(){
  const now=day(),k=dySel||now,e=DY[k]||{},own=S.me?where(S.me).st:S.st,isT=k===now,nag=e.n||(isT&&dyN.d===now?dyN.n:'');
  $('dydate').textContent=dyLong(k,k.slice(0,4)!==now.slice(0,4));$('dytoday').hidden=isT;
@@ -2739,31 +2741,33 @@ function diary(){
  $('dywarm').textContent=e.m===2?(isT&&hard?'힘든 날이 이어지고 있네요. 혼자 견디지 말고 가까운 사람에게 이야기해 보세요. 정신건강 상담전화 1577-0199도 있습니다.':'그런 날도 있습니다. 오늘 여기까지 온 것도 애쓴 겁니다.'):'';
  $('dyla').textContent=own===0?'아기에게 해준 말':'아이에게 해준 말';$('dylb').textContent=own===0?'기억하고 싶은 일':own===1?'아기가 보여준 예쁜 모습':'아이가 한 예쁜 말이나 행동';
  $('dya').placeholder=own===0?'예: 오늘도 와줘서 고마워':'예: 네 덕분에 웃었어';$('dyb').placeholder='안 써도 괜찮아요';
- if($('dya').value!==(e.a||''))$('dya').value=e.a||'';if($('dyb').value!==(e.b||''))$('dyb').value=e.b||'';
+ if($('dya').value!==(e.a||''))$('dya').value=e.a||'';if($('dyb').value!==(e.b||''))$('dyb').value=e.b||'';if($('dyc').value!==(e.c||''))$('dyc').value=e.c||'';
+ {const o=!!e.c||dyOpen===k;$('dymore').hidden=o;$('dylc').hidden=!o;$('dylen').textContent=`${(e.c||'').length} / 3000자`}
  $('dydel').hidden=!DY[k];$('dydel').textContent=dySure?'한 번 더 누르면 지워져요':'지우기';
  const ag=`${+k.slice(0,4)-1}${k.slice(4)}`,y=DY[ag];$('dyago').hidden=!y;$('dyago').innerHTML=y?`<h3>작년 오늘</h3>${dyRow(ag,y)}`:'';
  dyM=dyM||k.slice(0,7);const [Y,M]=dyM.split('-').map(Number),f=new Date(Y,M-1,1).getDay(),L=new Date(Y,M,0).getDate();
  $('dyttl').textContent=`${Y}년 ${M}월`;$('dynext').disabled=dyM>=now.slice(0,7);
  let c=0;$('dygrid').innerHTML=['일','월','화','수','목','금','토'].map(x=>`<i>${x}</i>`).join('')+'<span></span>'.repeat(f)+Array.from({length:L},(_,i)=>{const q=`${dyM}-${String(i+1).padStart(2,'0')}`,z=DY[q];if(z)c++;return `<button data-d="${q}" class="${z?'m'+(z.m??1):''}${q===now?' now':''}" aria-pressed="${q===k}" ${q>now?'disabled':''} aria-label="${M}월 ${i+1}일${z?', 일기 있음':''}">${i+1}</button>`}).join('');
  $('dycnt').textContent=c?`이 달에 ${c}일 썼습니다. 날짜를 누르면 그날 일기가 나옵니다.`:'날짜를 누르면 지난 날도 쓸 수 있습니다.';
- $('dyrows').innerHTML=ks.length?ks.slice(0,30).map(x=>`<button data-d="${x}">${dyRow(x,DY[x])}</button>`).join(''):'<p>아직 쓴 일기가 없습니다. 오늘 한 줄부터 남겨보세요.</p>';$('dyout').disabled=!ks.length}
-const dyRow=(k,e)=>`<small>${dyLong(k,k.slice(0,4)!==day().slice(0,4))}${e.m!=null?' · '+MOOD[e.m]:''}</small>${e.a?`<span>${esc(e.a)}</span>`:''}${e.b?`<span>${esc(e.b)}</span>`:''}`;
-const dyTxt=()=>'부모 잔소리 육아일기\n\n'+Object.keys(DY).sort().map(k=>{const e=DY[k];return [`${dyLong(k,1)}${e.m!=null?' / '+MOOD[e.m]:''}`,e.n&&'잔소리: '+e.n,e.a&&'해준 말: '+e.a,e.b&&'기억할 일: '+e.b].filter(Boolean).join('\n')}).join('\n\n')+'\n\n아래 줄은 다시 불러올 때 필요하니 지우지 마세요.\n#'+JSON.stringify(DY)+'\n';
+ $('dyrows').innerHTML=ks.length?ks.slice(0,60).map(x=>`<button data-d="${x}">${dyRow(x,DY[x])}</button>`).join(''):'<p>아직 쓴 일기가 없습니다. 오늘 한 줄부터 남겨보세요.</p>';$('dyout').disabled=!ks.length}
+const dyRow=(k,e)=>`<small>${dyLong(k,k.slice(0,4)!==day().slice(0,4))}${e.m!=null?' · '+MOOD[e.m]:''}</small>${e.a?`<span>${esc(e.a)}</span>`:''}${e.b?`<span>${esc(e.b)}</span>`:''}${e.c?`<span class="long">${esc(e.c)}</span>`:''}`;
+const dyTxt=()=>'부모 잔소리 육아일기\n\n'+Object.keys(DY).sort().map(k=>{const e=DY[k];return [`${dyLong(k,1)}${e.m!=null?' / '+MOOD[e.m]:''}`,e.n&&'잔소리: '+e.n,e.a&&'해준 말: '+e.a,e.b&&'기억할 일: '+e.b,e.c&&'이야기:\n'+e.c].filter(Boolean).join('\n')}).join('\n\n')+'\n\n아래 줄은 다시 불러올 때 필요하니 지우지 마세요.\n#'+JSON.stringify(DY)+'\n';
 $('t-diary').addEventListener('click',async ev=>{
  ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;const m=t=>$('dymsg').textContent=t,was=dySure;dySure=false;
  if(b.dataset.m!=null){const v=+b.dataset.m,k=dySel||day();m(dyPut({m:DY[k]?.m===v?null:v})?'':'저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요.')}
  else if(b.dataset.d){dySel=b.dataset.d===day()?'':b.dataset.d;dyM=b.dataset.d.slice(0,7);m('');diary();$('dycard').scrollIntoView({block:'start'});return}
  else if(b.id==='dytoday'){dySel='';dyM='';m('')}
  else if(b.id==='dyprev'||b.id==='dynext'){const [y,o]=dyM.split('-').map(Number),d=new Date(y,o-1+(b.id==='dynext'?1:-1),1);dyM=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
- else if(b.id==='dysave'){const ok=dyPut({a:$('dya').value.trim(),b:$('dyb').value.trim()});m(!ok?'저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요.':DY[dySel||day()]?'저장했습니다.':'마음을 고르거나 한 줄을 적어 주세요.')}
+ else if(b.id==='dysave'){const ok=dyPut({a:$('dya').value.trim(),b:$('dyb').value.trim(),c:$('dyc').value.trim()});m(!ok?'저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요.':DY[dySel||day()]?'저장했습니다.':'마음을 고르거나 한 줄을 적어 주세요.')}
  else if(b.id==='dydel'){if(!was)dySure=true;else{delete DY[dySel||day()];dyKeep();m('지웠습니다.')}}
+ else if(b.id==='dymore'){dyOpen=dySel||day();diary();$('dyc').focus();return}
  else if(b.id==='dyin'){$('dypick').click();return}
  else if(b.id==='dyout'){const f=new File([dyTxt()],`육아일기_${day()}.txt`,{type:'text/plain'});
   try{if(IOS&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}$('dyfmsg').textContent='파일을 만들었습니다. 내려받은 파일에서 확인해 주세요.'}catch(e){if(e.name!=='AbortError')$('dyfmsg').textContent='파일을 만들지 못했습니다. 크롬에서 열어 다시 해보세요.'}return}
  diary()});
-$('t-diary').addEventListener('input',e=>{if(e.target.id!=='dya'&&e.target.id!=='dyb')return;const ok=dyPut({a:$('dya').value,b:$('dyb').value});$('dymsg').textContent=ok?'':'저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요.'});
+$('t-diary').addEventListener('input',e=>{if(!['dya','dyb','dyc'].includes(e.target.id))return;const ok=dyPut({a:$('dya').value,b:$('dyb').value,c:$('dyc').value});$('dylen').textContent=`${$('dyc').value.length} / 3000자`;$('dymsg').textContent=ok?'':'저장하지 못했습니다. 휴대폰 저장 공간을 확인해 주세요.'});
 $('dypick').addEventListener('change',async()=>{const f=$('dypick').files[0];if(!f)return;let n=0;
- try{const o=JSON.parse((await f.text()).split('\n').find(l=>l.startsWith('#{')).slice(1));for(const k in o){const e=o[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!e||typeof e!=='object')continue;if(!DY[k]){DY[k]={m:[0,1,2].includes(e.m)?e.m:null,a:String(e.a||'').slice(0,300),b:String(e.b||'').slice(0,300),n:String(e.n||'').slice(0,200)};n++}}
+ try{const o=JSON.parse((await f.text()).split('\n').find(l=>l.startsWith('#{')).slice(1));for(const k in o){const e=o[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!e||typeof e!=='object')continue;if(!DY[k]){DY[k]={m:[0,1,2].includes(e.m)?e.m:null,a:String(e.a||'').slice(0,300),b:String(e.b||'').slice(0,300),c:String(e.c||'').slice(0,3000),n:String(e.n||'').slice(0,200)};n++}}
   $('dyfmsg').textContent=dyKeep()?(n?`${n}일의 일기를 불러왔습니다.`:'새로 불러올 일기가 없습니다. 이미 있는 날은 그대로 두었습니다.'):'저장하지 못했습니다.'}catch{$('dyfmsg').textContent='이 파일은 불러올 수 없습니다. 여기서 받은 일기 파일을 골라 주세요.'}
  $('dypick').value='';diary()});
 function draw(){
