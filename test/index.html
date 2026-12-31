@@ -145,7 +145,7 @@ header{padding-top:20px;padding-bottom:4px}#brand{display:flex;align-items:cente
 .score{font:700 56px/1.1 var(--serif);color:var(--rose)}
 .lic{background:#fffdfd;border:1px solid #a9a2d6;outline:1px solid #dcd8f3;outline-offset:-8px;border-radius:6px;padding:30px 24px;text-align:center}
 </style>
-<section id="t-exam" class="stack" hidden><h2>부모고사</h2><p>운전면허도 시험을 봅니다. 부모도 봅시다. 10문항, 80점 이상 합격.</p><div id="exam" class="card stack"></div></section>
+<section id="t-exam" class="stack" hidden><h2>부모고사</h2><p>운전면허도 시험을 봅니다. 부모도 봅시다. 매달 1일 새 문제 10개, 80점 이상 합격.</p><div id="exam" class="card stack"></div></section>
 <style>
 #vform{display:grid;gap:12px}#vform label{display:grid;gap:4px;font-size:14px;font-weight:500}
 #vform input,#vform select{font:16px "Noto Sans KR",sans-serif;color:var(--ink);width:100%;min-height:46px;padding:10px 12px;border:1px solid #c9cce4;border-radius:12px;background:#fff}
@@ -318,6 +318,10 @@ nav{background:#fff;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))}
 #t-today{gap:24px}#t-diary{gap:22px}#t-sit{gap:20px}main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}#hero{padding:14px 14px 15px}
 #ask,#nag{width:100%;font-family:"Nanum Pen Script","Noto Sans KR",cursive;font-weight:400;line-height:1.150;color:#4A2E27;text-wrap:balance}#ask{letter-spacing:0}#nag{word-spacing:-.13em;letter-spacing:-.015em}#ask{margin:4px 0 8px;font-size:27px;-webkit-text-stroke:.3px #4A2E27}#nag{padding:12px 0 0;font-size:31px;-webkit-text-stroke:.5px #4A2E27}#next{margin-top:11px}#vsay{margin-top:11px}
 @media(min-width:640px){#ask{font-size:31px}#nag{font-size:35px}}
+.gosa{background:#F5E4DA;border-radius:18px;padding:22px 20px;display:grid;gap:10px}.gosa .gt{font:700 34px/1.15 'Nanum Pen Script',cursive}.gosa .main{width:100%}
+.stamps{list-style:none;margin:0;padding:0;display:grid;gap:8px}.stamps li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:12px 14px;border-radius:12px;background:#F3F4F6}.stamps em{margin-left:auto;font-style:normal;font-weight:700}.stamps .ok{background:#E4EFEB}.stamps .ok em{color:#2F6B62}
+#exam .opt:not(.ok):not(.bad){background:#F3F4F6}#exam .lic{background:#FFF9E9;border-color:#E3B9A6;outline-color:#F0D9CC}
+#exam .prac[data-go],#exam .prac[data-go]:first-child{background:#DFE5F0}
 </style>
 <div id="hopen" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>부모 잔소리</h2><p>아이와 함께 성장하는 우리</p><button class="main" id="hgate">오늘의 잔소리 듣기</button></div>
 <nav aria-label="메뉴"><div id="tabs"></div></nav>
@@ -2640,13 +2644,86 @@ if(S.tab==='vid')S.tab='today';
 if(S.me&&S.setup){S.edit=false;S.cal=false;S.rg=null}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const start=k=>{S.ex={k,i:0,score:0,ans:null,end:false,order:EX[k].map(()=>shuffle([1,2,3]))}};
+// 달마다 바뀌는 부모고사: 달 → 시기(0~5) → 10문제. 기록은 S.mx['2027-01:4']
+const MX={
+'2027-01':[[["임신을 준비할 때부터 챙기는 영양제는?","엽산","철분만 두 배로","비타민 A 고용량","엽산은 임신 전부터 초기까지 챙깁니다. 양은 산부인과에서 확인하세요. 비타민 A는 많이 먹으면 아기에게 해로울 수 있습니다."],
+["임신 중 술은 얼마나 괜찮을까요?","한 잔도 마시지 않는다","맥주 한 잔쯤은 괜찮다","안정기부터는 조금 괜찮다","임신 중에 안전하다고 밝혀진 술의 양은 없습니다."],
+["원래 먹던 약이 있는데 임신을 알았습니다.","먹던 약을 적어 바로 의사에게 묻는다","아기를 위해 그날부터 모두 끊는다","별일 없을 테니 다음 검진까지 둔다","갑자기 끊으면 위험한 약도 있습니다. 혼자 정하지 말고 바로 물어보세요."],
+["입덧이 심해 물도 못 넘깁니다.","참지 말고 병원에 간다","누구나 겪으니 끝날 때까지 참는다","아기 생각해서 억지로 먹는다","물도 못 넘기면 몸에 물이 모자랄 수 있어 진료가 필요합니다."],
+["아내가 이유 없이 웁니다. 남편이 먼저 할 일은?","옆에 앉아 끝까지 들어준다","울면 아기에게 안 좋다고 말린다","왜 우는지 이유부터 따져 묻는다","해결책보다 곁에 있는 사람이 먼저입니다."],
+["임신 중 안전벨트는 어떻게 매나요?","아래 띠를 배 밑 골반에 걸친다","배가 눌리니 매지 않고 탄다","아래 띠를 배 한가운데에 두른다","아래 띠는 배 밑 골반에, 어깨 띠는 가슴 사이로 지나게 맵니다."],
+["임신 후기에 태동이 평소보다 줄었습니다.","바로 병원에 전화한다","내일까지 기다리며 지켜본다","아기가 자는 시간이라고 넘긴다","막달이라 줄어드는 것이 아닙니다. 평소와 다르면 기다리지 마세요."],
+["머리가 심하게 아프고 눈앞이 흐립니다.","바로 병원에 연락한다","불을 끄고 푹 자면서 기다린다","집에 있는 두통약을 먹고 지켜본다","임신 중 심한 두통과 흐린 시야는 임신중독증의 신호일 수 있습니다."],
+["어른들 말씀과 병원 말이 다릅니다.","병원에 다시 물어보고 따른다","낳아본 분 말씀이니 그대로 따른다","인터넷에서 많은 쪽 의견을 따른다","마음은 고맙게 받고, 판단은 진료를 본 의사와 하세요."],
+["출산 전에 부부가 꼭 정해둘 것은?","밤에 누가 언제 아기를 볼지","백일잔치를 어디에서 열지","아기가 어느 학교에 다닐지","잠을 나누는 약속이 첫 달의 다툼을 가장 많이 줄여줍니다."]],
+[["아기를 안고 소파에 앉았는데 졸립니다.","아기 침대에 눕히거나 다른 사람에게 맡긴다","쿠션으로 받치고 안은 채 잠깐 잔다","옆에 눕히고 소파에서 같이 잔다","소파에서 함께 잠들면 아기가 끼이거나 숨이 막힐 수 있습니다."],
+["아기가 안 자고 울어 화가 치밉니다.","안전하게 눕히고 잠깐 방을 나간다","그칠 때까지 몸을 세게 흔든다","참으면서 끝까지 혼자 안고 있는다","흔들면 아기 뇌를 크게 다칠 수 있습니다. 잠깐 나가는 것이 맞습니다."],
+["생후 2개월 아기의 체온이 38도입니다.","바로 병원에 간다","옷을 두껍게 입혀 땀을 낸다","집에 있는 해열제를 먹이고 지켜본다","생후 3개월 전의 38도 이상 열은 바로 진료가 필요합니다."],
+["아기 침대에 함께 두어도 되는 것은?","몸에 맞는 매트리스와 깔개뿐","머리를 받쳐줄 푹신한 베개","혼자 놀 수 있는 작은 인형","베개, 이불, 인형은 숨을 막을 수 있습니다. 비어 있는 침대가 안전합니다."],
+["카시트에 앉히면 아기가 웁니다.","울어도 뒤를 보게 태우고 벨트를 맨다","가까운 거리니 품에 안고 간다","벨트를 느슨하게 풀어서 태운다","사고가 나면 어른 팔 힘으로는 아기를 붙잡을 수 없습니다."],
+["이유식을 먹다가 아기가 입을 꼭 다뭅니다.","그만 먹이고 치운다","화면을 보여주며 마저 먹인다","입이 열릴 때 얼른 넣어준다","다문 입은 배부르다는 말입니다."],
+["걷기를 도와주려고 합니다. 맞는 것은?","바닥에서 마음껏 놀게 한다","바퀴 달린 보행기를 태운다","매일 손을 잡고 걷기를 시킨다","보행기는 걸음을 앞당기지 않고 구르거나 부딪히는 사고가 많습니다."],
+["목욕 중인데 초인종이 울립니다.","아기를 안고 나가거나 받지 않는다","물이 얕으니 얼른 다녀온다","목욕 의자에 앉히고 잠깐 다녀온다","아기는 얕은 물에서도 소리 없이 빠질 수 있습니다. 1초도 혼자 두지 마세요."],
+["아기가 할머니 품에서 웁니다.","다시 안고 천천히 만나게 한다","익숙해지도록 우는 채로 둔다","버릇이 없다며 아기를 나무란다","낯가림은 가족을 알아보기 시작했다는 뜻입니다."],
+["출산 뒤 2주 넘게 마음이 가라앉아 있습니다.","미루지 말고 병원에 물어본다","엄마니까 마음을 굳게 먹는다","아기가 크면 나아지니 기다린다","의지의 문제가 아닙니다. 산부인과나 정신건강의학과에서 도움을 받으세요."]],
+[["두 살 아이에게 포도를 줄 때는?","길게 잘라서 앉혀 놓고 준다","껍질만 벗겨 통째로 준다","놀면서 먹게 한 알씩 준다","둥근 알은 숨길을 막을 수 있습니다. 길게 자르고 꼭 앉아서 먹이세요."],
+["걸음마 하던 아이가 콩 넘어졌습니다.","다친 데가 없으면 잠깐 기다린다","놀라서 달려가 바로 안아 올린다","바닥을 때리며 대신 혼내준다","스스로 일어나 보는 것도 걷기 연습입니다. 다쳤으면 바로 살펴보세요."],
+["아이가 숟가락을 계속 던집니다.","몇 번 주워주고 식사를 마무리한다","던질 때마다 웃으며 주워준다","똑같이 던져서 기분을 알려준다","계속 주워주면 던지기가 놀이가 됩니다."],
+["뜨거운 냄비로 손을 뻗습니다.","웃지 않고 짧게 \"뜨거워\" 하며 막는다","웃으면서 \"안 돼요~\" 하고 말한다","살짝 만져보게 해서 배우게 한다","위험할 때 웃으면 아이는 놀이로 압니다."],
+["약을 잘 먹이려고 할 때 맞는 말은?","\"이건 아플 때 먹는 약이야\"","\"이건 엄마가 주는 사탕이야\"","\"맛있는 거니까 또 줄게\"","사탕이라고 배우면 혼자 있을 때 꺼내 먹을 수 있습니다."],
+["과자를 사달라고 마트 바닥에 누웠습니다.","안전한 곳에서 기다리고 사주지 않는다","사람들이 보니까 이번만 사준다","두고 간다고 말하고 먼저 간다","울 때 사주면 다음에는 더 크게 웁니다."],
+["세 살 아이가 \"내가 할래!\" 합니다.","시간을 더 두고 해보게 한다","답답하니 얼른 해주고 달랜다","잘할 때까지 여러 번 시킨다","서툰 연습이 스스로 하는 힘이 됩니다."],
+["아이가 친구를 밀었습니다. 가장 먼저 할 일은?","넘어진 친구가 괜찮은지 살핀다","왜 밀었는지 길게 물어본다","아직 아기라 그렇다고 설명한다","다친 사람을 먼저 보는 부모를 보고 배려를 배웁니다."],
+["거실 창문 앞에 의자가 있습니다.","오늘 다른 자리로 옮긴다","올라가지 말라고 단단히 이른다","올라갈 때마다 옆에서 잡아준다","아이에게 의자는 계단입니다. 말보다 치우는 것이 안전합니다."],
+["옆집 아이보다 말이 늦는 것 같습니다.","화면을 끄고 자주 말을 걸고, 걱정되면 묻는다","말하는 영상을 하루 종일 틀어준다","때가 되면 하니 아무에게도 묻지 않는다","말은 사람과 주고받으며 늡니다. 걱정되면 영유아 검진 때 물어보세요."]],
+[["밥 먹다 자꾸 돌아다닙니다.","자리를 떠나면 상을 치운다","그릇을 들고 따라다니며 먹인다","다 먹으면 장난감을 사준다고 한다","쫓아다니며 먹이면 밥은 부모 일이 됩니다."],
+["친구 장난감을 주머니에 넣어 왔습니다.","함께 가서 돌려준다","몰래 부모가 돌려놓고 만다","도둑이라고 크게 혼낸다","돌려주는 길이 교육입니다. 이름표를 붙이는 말은 하지 마세요."],
+["장난감을 던졌습니다.","그 장난감을 오늘 하루 치워둔다","한 번 더 던지면 버린다고 겁준다","스트레스가 풀리게 그냥 둔다","던진 물건이 쉬는 것이 짧고 분명한 약속입니다."],
+["유치원에서 바지에 실수를 했습니다.","조용히 갈아입히고 넘어간다","다 컸는데 왜 그러냐고 묻는다","가족들에게 웃긴 얘기로 말한다","필요한 것은 새 바지뿐입니다. 자주 되풀이되면 병원에 물어보세요."],
+["게임에서 지자 웁니다.","지고도 웃는 모습을 부모가 보여준다","울지 않게 늘 져주고 이기게 한다","그런 걸로 우냐며 게임을 치운다","지는 법도 보고 배웁니다."],
+["동생이 태어난 다섯 살이 떼를 씁니다.","이름을 불러주며 둘만의 시간을 낸다","\"언니니까 참아야지\"라고 말한다","아기처럼 군다고 못 하게 막는다","큰아이가 아니라 아직 다섯 살입니다."],
+["마트에 가기 전에 할 일은?","살 것 하나를 미리 정하고 간다","가서 조르면 그때 보고 정한다","아무것도 안 산다고 겁을 준다","정한 하나는 하나입니다. 들어가기 전 약속이 가장 쉽습니다."],
+["식당에서 뛰어다닙니다.","데리고 나가 진정시키고 돌아온다","아이니까 봐달라고 부탁한다","직원이 말릴 때까지 기다린다","가르칠 사람은 부모입니다. 뜨거운 음식과 부딪히면 크게 다칩니다."],
+["친구를 때리고 사과하기 싫어합니다.","\"어떻게 도와줄까?\"를 함께 묻게 한다","\"미안해\"라고 할 때까지 세워둔다","친구도 잘못했으니 그냥 넘어간다","억지 사과보다 친구를 돌보는 행동이 먼저입니다."],
+["아이가 이름을 거꾸로 썼습니다.","이름을 쓴 것을 알아주고 붙여준다","바르게 쓸 때까지 다시 쓰게 한다","아직 멀었다며 학습지를 시작한다","이 나이에는 거꾸로 쓰는 일이 흔합니다. 쓰고 싶은 마음이 먼저입니다."]],
+[["방학에 아이가 심심하다고 합니다.","\"뭐 하고 싶어?\" 묻고 기다린다","영상을 틀어 주고 할 일을 한다","바로 학원을 하나 더 알아본다","심심한 시간이 있어야 놀이를 만들어냅니다."],
+["숙제를 두고 갔다며 가져다 달랍니다.","가져다주지 않고 저녁에 방법을 찾는다","혼날까 봐 바로 학교로 가져다준다","선생님께 봐달라고 문자를 보낸다","작은 불편이 챙기는 힘을 만듭니다. 약이나 안경은 가져다주세요."],
+["아이가 친구를 때렸다고 연락이 왔습니다.","\"친구는 괜찮나요?\"부터 묻는다","\"우리 애는 안 그래요\"라고 말한다","\"먼저 맞은 건 아닌가요?\" 묻는다","남의 아이를 먼저 걱정하는 모습이 아이에게 배려를 가르칩니다."],
+["컵을 깨고 숨겼다가 들켰습니다.","\"말해줘서 고마워\" 하고 같이 치운다","거짓말한 벌로 크게 혼을 낸다","깬 사람이 누군지 끝까지 캐묻는다","무섭지 않아야 다음에도 말합니다. 유리는 어른이 치우고 아이는 옆에서 돕습니다."],
+["게임 시간은 언제 정하나요?","시작하기 전에 아이와 정한다","너무 오래 한다 싶을 때 정한다","화가 났을 때 못 하게 정한다","끝나는 시간은 시작할 때 정해야 다툼이 줄어듭니다."],
+["아이의 일기를 읽게 됐습니다.","마음에 드는 한 줄을 말해준다","틀린 맞춤법을 모두 고쳐준다","더 길게 쓰라고 다시 쓰게 한다","고치기 시작하면 아이는 솔직하게 쓰지 않습니다."],
+["부모가 약속을 깜빡했습니다.","미안하다고 하고 날짜를 다시 정한다","바빠서 그랬으니 이해하라고 한다","선물을 사주고 없던 일로 한다","사과하는 부모를 보고 사과를 배웁니다."],
+["먹은 그릇을 두고 일어납니다.","스스로 갖다 놓게 한다","바쁘니 부모가 얼른 치운다","용돈을 주기로 하고 시킨다","자기 그릇은 심부름이 아니라 함께 사는 사람의 몫입니다."],
+["아이가 어른에게 인사를 못 합니다.","부모가 옆에서 먼저 인사한다","등을 밀며 크게 하라고 시킨다","버릇이 없다고 그 앞에서 혼낸다","부끄러움은 버릇없음이 아닙니다. 보고 배울 시간을 주세요."],
+["안 된다고 하자 아이가 웁니다.","이유를 한 문장으로 말하고 지킨다","마음이 약해져 이번만 들어준다","그만 울라고 더 크게 말한다","아이가 운다고 부모 결정이 틀린 것은 아닙니다."]],
+[["아이가 방문을 닫고 들어갔습니다.","두드리고 기다린다","무슨 일인지 바로 열어본다","문을 닫지 못하게 정한다","부모가 싫어서가 아니라 자라는 중입니다."],
+["휴대폰으로 누구와 말하는지 걱정됩니다.","걱정되는 점을 말하고 직접 묻는다","잘 때 몰래 열어서 확인한다","걱정되니 이유 없이 빼앗는다","몰래 보면 답은 얻어도 믿음을 잃습니다. 모르는 어른과 연락하면 바로 함께 막으세요."],
+["용돈을 이틀 만에 다 썼습니다.","다음 용돈 날까지 기다리게 한다","친구 사이가 걱정돼 더 준다","한 달 동안 용돈을 끊는다","모자라 봐야 나누어 쓰는 법을 배웁니다."],
+["아이가 말끝마다 토를 답니다.","맞는 말 하나는 인정해준다","어디서 말대꾸냐며 막는다","다투기 싫으니 모두 들어준다","생각이 자랐다는 소식입니다. 인정해도 규칙은 그대로 둘 수 있습니다."],
+["아이가 거짓말을 했습니다.","\"왜 말하기 어려웠어?\"라고 묻는다","\"넌 거짓말쟁이야\"라고 말한다","모르는 척 끝까지 넘어간다","사람에게 이름표를 붙이지 말고 말하기 어려웠던 까닭을 찾으세요."],
+["단톡방에서 친구를 놀리는 데 끼었습니다.","놀림받은 친구에게 사과하게 돕는다","다들 하는 장난이라고 넘긴다","친구 부모에게 먼저 따진다","함께 웃은 것도 상처가 됩니다. 책임지는 방법을 같이 찾으세요."],
+["아이 몸이 변하기 시작했습니다.","놀리지 않고 필요한 것을 알려준다","친척 앞에서 다 컸다고 말한다","민망하니 알 때까지 말하지 않는다","몸 이야기는 웃음거리가 아닙니다. 부모가 차분하면 아이도 물어봅니다."],
+["아이가 하루 종일 기운이 없습니다.","\"그런 날이구나\" 하고 곁에 있는다","기운 내라며 억지로 웃긴다","배부른 소리라며 나무란다","며칠 넘게 이어지거나 못 먹고 못 자면 상담을 받아보세요."],
+["화가 나서 혼낼 때 지켜야 할 것은?","사람 말고 한 행동만 말한다","지난 잘못까지 모두 꺼낸다","다른 집 아이와 견주어 말한다","\"너는 왜 그 모양이니\"는 오래 남습니다. 오늘 일만 말하세요."],
+["방학에 친구 약속을 자꾸 바꿉니다.","친구에게 직접 말하게 한다","부모가 대신 연락해준다","아이 일이니 모르는 척한다","약속을 바꾸는 말도 스스로 해봐야 배웁니다."]]]};
+const YM=()=>day().slice(0,7);
+// 이번 달 것이 있으면 그것, 없으면 가장 최근 것. 아직 열리기 전이면 첫 달을 예고
+const mnow=()=>{const a=Object.keys(MX).sort(),o=a.filter(k=>k<=YM());return {k:o.length?o[o.length-1]:a[0],open:o.length>0||location.pathname.includes('/test/')}};
+const SG=i=>i?STAGES[i]:'임신';
+const mt=k=>+k.slice(5,7)+'월';
+const pool=k=>k.startsWith('m:')?MX[k.slice(2,9)]?.[+k.slice(10)]:EX[k];
+const pn=k=>k.startsWith('m:')?`${mt(k.slice(2,9))} 부모고사 · ${SG(+k.slice(10))}`:`연습 문제 · ${k}`;
+const start=k=>{const q=pool(k);if(q)S.ex={k,i:0,score:0,ans:null,end:false,order:q.map(()=>shuffle([1,2,3]))}};
 function exam(){
+ if(S.ex&&!pool(S.ex.k))S.ex=null;
  const e=S.ex;
- if(!e)return Object.keys(EX).map(k=>`<button data-go="${k}"><b>${k}</b><br>${k==='초등 과정'?'초등학생 부모':'0~6세 부모'} · 최고 ${S.best[k]==null?'기록 없음':S.best[k]+'점'}</button>`).join('');
- if(e.end){const n=e.score*10,ok=n>=80;return `<p class="score">${n}점</p>`+(ok?`<div class="lic"><h2>부모고사 합격증</h2><p>${e.k} · ${day().replaceAll('-','. ')}</p><p><b>합격했다고 끝이 아닙니다. 내일 또 잔소리합니다.</b></p></div><p class="note">앱 안에서 주는 재미용 합격증이며 국가 자격이 아닙니다.</p>`:`<h3>불합격. 하지만 부모는 재시험이 됩니다.</h3><p>80점까지 ${8-e.score}문제 더 맞히면 됩니다.</p>`)+`<div class="row"><button class="main" data-go="${e.k}">다시 풀기</button><button data-quit>과정 고르기</button></div>`}
- const q=EX[e.k][e.i],d=e.ans!=null;
- return `<div class="bar"><i style="width:${(e.i+(d?1:0))*10}%"></i></div><p class="note">${e.k} ${e.i+1}/10</p><h3>${q[0]}</h3>`+e.order[e.i].map(o=>`<button class="opt ${d?(o===1?'ok':o===e.ans?'bad':''):''}" data-a="${o}" ${d?'disabled':''}>${q[o]}</button>`).join('')+(d?`<p role="status"><b>${e.ans===1?'맞았습니다.':'틀렸습니다.'}</b> ${q[4]}</p><button class="main" data-nx>${e.i<9?'다음 문제':'점수 보기'}</button>`:'')+`<button data-quit>그만두기</button>`;
+ if(!e){const m=mnow(),id=m.k+':'+S.st,b=S.mx?.[id],old=m.k<YM(),st=Object.entries(S.mx||{}).sort();
+  return `<div class="gosa"><p class="note">${SG(S.st)} 부모</p><h3 class="gt">${mt(m.k)} 부모고사</h3>`+(m.open?`<p>${b==null?'아직 안 봤어요. 10문제, 3분이면 끝나요.':b>=80?`${b}점으로 합격했어요!`:`최고 ${b}점이에요. 80점이면 합격이에요.`}</p><button class="main" data-go="m:${id}">${b==null?'시험 보기':'다시 보기'}</button><p class="note">${old?'이번 달 새 문제를 준비하고 있어요.':'다음 달 1일에 새 문제로 바뀌어요.'} 몇 번이든 다시 볼 수 있어요.</p>`:`<p>${mt(m.k)} 1일에 열려요. 그동안 아래 연습 문제를 풀어보세요.</p>`)+`</div>`
+  +(st.length?`<h3>내 기록</h3><ul class="stamps">${st.map(([k,v])=>`<li class="${v>=80?'ok':''}"><b>${+k.slice(0,4)}년 ${mt(k)}</b><span>${SG(+k.slice(8))}</span><em>${v}점${v>=80?' 합격':''}</em></li>`).join('')}</ul>`:'')
+  +`<h3>연습 문제</h3>`+Object.keys(EX).map(k=>`<button class="prac" data-go="${k}"><b>${k}</b><br>${k==='초등 과정'?'초등학생 부모':'0~6세 부모'} · 최고 ${S.best[k]==null?'기록 없음':S.best[k]+'점'}</button>`).join('')}
+ if(e.end){const n=e.score*10,ok=n>=80;return `<p class="score">${n}점</p>`+(ok?`<div class="lic"><h2>부모고사 합격증</h2><p>${pn(e.k)}</p><p>${day().replaceAll('-','. ')}</p><p><b>합격했다고 끝이 아닙니다. 내일 또 잔소리합니다.</b></p></div><p class="note">앱 안에서 주는 재미용 합격증이며 국가 자격이 아닙니다.</p>`:`<h3>불합격. 하지만 부모는 재시험이 됩니다.</h3><p>80점까지 ${8-e.score}문제 더 맞히면 됩니다.</p>`)+`<div class="row"><button class="main" data-go="${e.k}">다시 풀기</button><button data-quit>부모고사 처음으로</button></div>`}
+ const q=pool(e.k)[e.i],d=e.ans!=null;
+ return `<div class="bar"><i style="width:${(e.i+(d?1:0))*10}%"></i></div><p class="note">${pn(e.k)} ${e.i+1}/10</p><h3>${q[0]}</h3>`+e.order[e.i].map(o=>`<button class="opt ${d?(o===1?'ok':o===e.ans?'bad':''):''}" data-a="${o}" ${d?'disabled':''}>${q[o]}</button>`).join('')+(d?`<p role="status"><b>${e.ans===1?'맞았습니다.':'틀렸습니다.'}</b> ${q[4]}</p><button class="main" data-nx>${e.i<9?'다음 문제':'점수 보기'}</button>`:'')+`<button data-quit>그만두기</button>`;
 }
 // 생일이나 예정일로 오늘 시기 계산
 const D0=x=>{const [y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2823,9 +2900,9 @@ function draw(){
  $('kwarn').hidden=!K.warn;$('kwarn').textContent=K.warn||'';
  const PL=PLANS[K.plan]||PLANS[1],doneW=PL.w.filter((x,i)=>S.wk.includes(PL.base+i)).length;
  $('tiles').innerHTML=[['이렇게 대답하세요','아이의 마음을 여는 말'],['이렇게 대응하세요','상황별 대응 방법'],['오늘 할 일','하루 한 가지 실천'],['4주 성장 계획','함께 만드는 습관']].map((x,i)=>`<button data-pn="${i}" aria-pressed="${S.pn===i}"><span>${x[0]}</span><small>${x[1]}</small>${IL[i]}</button>`).join('');
- const wm=S.me&&where(S.me),li=wm?wm.line.split(', '):[],bs=Object.values(S.best);
+ const wm=S.me&&where(S.me),li=wm?wm.line.split(', '):[],gm=mnow(),gb=S.mx?.[gm.k+':'+S.st];
  $('stats').hidden=!S.me||$('t-today').classList.contains('asking');
- const sts=wm?[['cake','나이',wm.late?'임신 중':li[0]],['book','시기',wm.late?'예정일 지남':wm.st?li[1]||GD[wm.sub][1]:li[1].replace('예정일까지 ','')+' 남음'],['flame','실천','실천 '+c+'일'],['medal','부모고사',bs.length?'고사 '+Math.max(...bs)+'점':'고사 안 봄']]:[];$('stats').innerHTML=sts.slice(0,2).map(x=>`<span title="${x[1]}">${esc(x[2])}</span>`).join('');$('prog').textContent=sts.slice(2).map(x=>x[2]).join(' · ');
+ const sts=wm?[['cake','나이',wm.late?'임신 중':li[0]],['book','시기',wm.late?'예정일 지남':wm.st?li[1]||GD[wm.sub][1]:li[1].replace('예정일까지 ','')+' 남음'],['flame','실천','실천 '+c+'일'],['medal','부모고사',!gm.open?mt(gm.k)+' 고사 1일 시작':mt(gm.k)+(gb==null?' 고사 안 봄':` 고사 ${gb}점`)]]:[];$('stats').innerHTML=sts.slice(0,2).map(x=>`<span title="${x[1]}">${esc(x[2])}</span>`).join('');$('prog').textContent=sts.slice(2).map(x=>x[2]).join(' · ');
  const ag=S.me&&!S.browse?where(S.me).age:0;$('ptt').textContent=['낳기 전 4주 준비','첫해, 완벽하지 않아도 됩니다','떼쓰는 시기, 4주면 달라집니다','배려를 배우기 좋은 때입니다',`${ag||8}살, 늦지 않았습니다`,ag?`${ag}살, 늦지 않았습니다`:'고학년도 늦지 않았습니다'][S.st];$('pin').textContent=PL.intro;$('pnote').textContent=PL.note;$('pnote').hidden=!PL.note;
  $('weeks').innerHTML=PL.w.map((w,i)=>`<button class="wk" data-wk="${PL.base+i}" aria-pressed="${S.wk.includes(PL.base+i)}"><i>✓</i><span><b>${w[0]}</b>${w[1]}${w[2]?`<em>이렇게 말하세요 (O)<span>${w[2]}</span></em>`:''}</span></button>`).join('');
  $('sits').innerHTML=SITS.map((s,i)=>s[0]!==S.st?'':`<div class="card"><button class="sit" data-s="${i}" aria-expanded="${S.open===i}">${s[1]}</button>${S.open!==i?'':`<div class="ans">${s[5]?`<div class="warn"><b>먼저 확인하세요</b>${s[5]}</div>`:''}<ol>${s[2].map(x=>`<li>${x}</li>`).join('')}</ol><div class="say"><b>이렇게 말하세요 (O)</b><span>${s[3]}</span></div><div class="no"><b>이건 하지 마세요 (X)</b>${s[4]}</div>${V.filter(v=>v.sit===i).map(v=>`<button data-see="${esc(v.id)}">영상 보기: ${esc(v.title)}</button>`).join('')}${ED?`<button data-add="${i}">이 상황에 영상 넣기</button>`:''}</div>`}</div>`).join('');
@@ -2855,7 +2932,7 @@ document.addEventListener('click',ev=>{
  else if(d.go)start(d.go);
  else if('quit' in d)S.ex=null;
  else if(d.a){e.ans=+d.a;if(e.ans===1)e.score++}
- else if('nx' in d){if(e.i<9){e.i++;e.ans=null}else{e.end=true;S.best[e.k]=Math.max(S.best[e.k]||0,e.score*10)}}
+ else if('nx' in d){if(e.i<9){e.i++;e.ans=null}else{e.end=true;const n=e.score*10;if(e.k.startsWith('m:')){const y=e.k.slice(2);S.mx={...S.mx,[y]:Math.max(S.mx?.[y]||0,n)}}else S.best[e.k]=Math.max(S.best[e.k]||0,n)}}
  draw();$('stages').scrollLeft=sx;
 });
 const keep=()=>{S.f=[$('vsit').value,$('vtitle').value,$('vurl').value]};
